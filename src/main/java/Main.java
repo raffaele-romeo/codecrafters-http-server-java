@@ -1,8 +1,7 @@
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
@@ -32,8 +31,20 @@ public class Main {
                     // Handle closed connection
                     return;
                 }
+                RequestParser.ParsedRequestLine parsedRequestLine = requestParser.parseRequestLine(requestLine);
 
-                var response = requestHandler.handle(requestLine);
+                var header = in.readLine();
+                var parsedHeaders = new ArrayList<RequestParser.Header>();
+
+                while (header != null && !header.isBlank()) {
+                    var parsedHeader = requestParser.parseHeader(header);
+
+                    parsedHeaders.add(parsedHeader);
+
+                    header = in.readLine();
+                }
+
+                var response = requestHandler.handle(parsedRequestLine, parsedHeaders);
 
                 out.write(response);
                 out.flush();
