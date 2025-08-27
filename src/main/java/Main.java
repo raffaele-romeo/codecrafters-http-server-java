@@ -6,7 +6,10 @@ public class Main {
         var port = 4221;
 
         try {
-            new Server(port).start();
+            var parsedArgs = ArgsParser.parse(args);
+            var router = new Router(parsedArgs);
+
+            new Server(port, router).start();
         } catch (Exception e) {
             System.out.println("Exception: " + e.getMessage());
         }

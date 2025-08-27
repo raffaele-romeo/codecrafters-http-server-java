@@ -4,9 +4,11 @@ import java.net.Socket;
 
 public class Server {
     private final int port;
+    private final Router router;
 
-    public Server(int port) {
+    public Server(int port, Router router) {
         this.port = port;
+        this.router = router;
     }
 
     public void start() throws IOException {
@@ -36,7 +38,7 @@ public class Server {
                 return;
             }
 
-            var response = Router.handle(httpRequest);
+            var response = router.handle(httpRequest);
 
             out.write(response);
             out.flush();
