@@ -16,18 +16,17 @@ public class RequestParser {
 
             RequestParser.RequestLine parsedRequestLine = parseRequestLine(requestLine);
 
-            var header = in.readLine();
-            var parsedHeaders = new HashMap<String, String>();
+            var parsedHeaders = parseRequestHeaders(in);
 
-            while (header != null && !header.isBlank()) {
-                var parsedHeader = parseHeader(header);
+            String contentLengthKey = "Content-Length";
 
-                parsedHeaders.put(parsedHeader.key, parsedHeader.value);
+            char[] parsedBody = null;
 
-                header = in.readLine();
+            if (parsedHeaders.containsKey(contentLengthKey)) {
+                parsedBody = parseRequestBody(in, Integer.parseInt(parsedHeaders.get(contentLengthKey)));
             }
 
-            return new HttpRequest(parsedRequestLine, parsedHeaders);
+            return new HttpRequest(parsedRequestLine, parsedHeaders, parsedBody);
         } catch (IOException e) {
             throw new RequestParsingException(e);
         }
@@ -51,6 +50,21 @@ public class RequestParser {
         return new RequestLine(method, target, version);
     }
 
+    private static Map<String, String> parseRequestHeaders(BufferedReader in) throws IOException {
+        var header = in.readLine();
+        var parsedHeaders = new HashMap<String, String>();
+
+        while (header != null && !header.isBlank()) {
+            var parsedHeader = parseHeader(header);
+
+            parsedHeaders.put(parsedHeader.key, parsedHeader.value);
+
+            header = in.readLine();
+        }
+
+        return parsedHeaders;
+    }
+
     private static Header parseHeader(String input) {
         int colonIndex = input.indexOf(":");
         if (colonIndex == -1) {
@@ -63,13 +77,21 @@ public class RequestParser {
         return new Header(key, value);
     }
 
+    private static char[] parseRequestBody(BufferedReader in, int contentLength) throws IOException {
+        char[] buffer = new char[contentLength];
+
+        in.read(buffer, 0, contentLength);
+
+        return buffer;
+    }
+
     public record Header(String key, String value) {
     }
 
     public record RequestLine(String method, String path, String version) {
     }
 
-    public record HttpRequest(RequestLine requestLine, Map<String, String> headers) {
+    public record HttpRequest(RequestLine requestLine, Map<String, String> headers, char[] requestBody) {
     }
 
     public static class RequestParsingException extends RuntimeException {
