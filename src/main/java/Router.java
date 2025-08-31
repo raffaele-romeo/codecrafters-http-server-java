@@ -50,7 +50,7 @@ public class Router {
             default -> new HttpResponse(StatusCode.NOT_FOUND, EMPTY_RESPONSE_BODY, ContentType.TEXT_PLAIN);
         };
 
-        return response.make();
+        return response.make(httpRequest.headers());
     }
 
     private Optional<byte[]> readFile(String fileName) {

@@ -18,12 +18,9 @@ public class RequestParser {
 
             var parsedHeaders = parseRequestHeaders(in);
 
-            String contentLengthKey = "Content-Length";
-
             char[] parsedBody = null;
-
-            if (parsedHeaders.containsKey(contentLengthKey)) {
-                parsedBody = parseRequestBody(in, Integer.parseInt(parsedHeaders.get(contentLengthKey)));
+            if (parsedHeaders.containsKey(HeaderKeys.ContentLength)) {
+                parsedBody = parseRequestBody(in, Integer.parseInt(parsedHeaders.get(HeaderKeys.ContentLength)));
             }
 
             return new HttpRequest(parsedRequestLine, parsedHeaders, parsedBody);
