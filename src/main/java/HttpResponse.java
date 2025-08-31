@@ -29,8 +29,8 @@ public class HttpResponse {
         if (headers.containsKey(HeaderKeys.AcceptEncoding)) {
             var acceptEncoding = headers.get(HeaderKeys.AcceptEncoding);
 
-            if (acceptEncoding.equals("gzip")) {
-                return String.format("\r\nContent-Encoding: %s", acceptEncoding);
+            if (acceptEncoding.contains("gzip")) {
+                return String.format("\r\nContent-Encoding: %s", "gzip");
             }
         }
 
