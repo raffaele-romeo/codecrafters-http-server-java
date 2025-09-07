@@ -1,3 +1,5 @@
+package model;
+
 public enum StatusCode {
     OK(200, "OK"),
     NOT_FOUND(404, "Not Found"),

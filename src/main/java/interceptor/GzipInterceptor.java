@@ -1,3 +1,9 @@
+package interceptor;
+
+import model.HeaderKeys;
+import model.HttpRequest;
+import model.HttpResponse;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.zip.GZIPOutputStream;
@@ -28,7 +34,7 @@ public class GzipInterceptor implements Interceptor {
             }
             return baos.toByteArray();
         } catch (IOException e) {
-            throw new InterceptorException(e);
+            throw new Interceptor.InterceptorException(e);
         }
     }
 }

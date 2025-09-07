@@ -1,3 +1,6 @@
+import model.HeaderKeys;
+import parser.RequestParser;
+
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -35,7 +38,9 @@ public class Server {
             in = new BufferedReader(
                     new InputStreamReader(clientSocket.getInputStream()));
             out = clientSocket.getOutputStream();
+            int socketTimeout = 30000; // 30 seconds
 
+            clientSocket.setSoTimeout(socketTimeout);
             var keepAlive = true;
 
             while (keepAlive) {
@@ -58,6 +63,7 @@ public class Server {
         } finally {
             try {
                 clientSocket.close();
+
                 if (in != null) {
                     in.close();
                 }

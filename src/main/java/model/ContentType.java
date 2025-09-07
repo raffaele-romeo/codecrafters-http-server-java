@@ -1,3 +1,5 @@
+package model;
+
 public enum ContentType {
     TEXT_PLAIN("text/plain"),
     OCTET_STREAM("application/octet-stream");

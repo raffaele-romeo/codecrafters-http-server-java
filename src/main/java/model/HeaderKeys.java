@@ -1,3 +1,5 @@
+package model;
+
 public class HeaderKeys {
     public final static String ContentLength = "Content-Length";
     public final static String ContentType = "Content-Type";

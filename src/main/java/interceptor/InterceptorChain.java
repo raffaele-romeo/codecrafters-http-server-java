@@ -1,3 +1,8 @@
+package interceptor;
+
+import model.HttpRequest;
+import model.HttpResponse;
+
 import java.util.List;
 
 public class InterceptorChain {

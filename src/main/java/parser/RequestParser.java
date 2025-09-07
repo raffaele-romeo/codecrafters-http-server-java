@@ -1,3 +1,8 @@
+package parser;
+
+import model.HeaderKeys;
+import model.HttpRequest;
+import model.RequestLine;
 
 import java.io.BufferedReader;
 import java.io.IOException;

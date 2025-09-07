@@ -1,3 +1,7 @@
+import interceptor.GzipInterceptor;
+import interceptor.InterceptorChain;
+import model.*;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
