@@ -8,8 +8,9 @@ public class Main {
         try {
             var parsedArgs = ArgsParser.parse(args);
             var router = new Router(parsedArgs);
+            var responseFormatter = new HttpResponseProcessor();
 
-            new Server(port, router).start();
+            new Server(port, router, responseFormatter).start();
         } catch (Exception e) {
             System.out.println("Exception: " + e.getMessage());
         }

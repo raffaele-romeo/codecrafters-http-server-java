@@ -1,9 +1,15 @@
+
+import java.util.HashMap;
 import java.util.Map;
 
 public class HttpResponse {
+    private final byte[] EMPTY_RESPONSE_BODY = new byte[]{};
+
     private final StatusCode statusCode;
-    private final byte[] responseBody;
     private final ContentType contentType;
+    private final Map<String, String> headers = new HashMap<>();
+
+    private byte[] responseBody;
 
     public HttpResponse(StatusCode statusCode, byte[] responseBody, ContentType contentType) {
         this.statusCode = statusCode;
@@ -11,29 +17,39 @@ public class HttpResponse {
         this.contentType = contentType;
     }
 
-    public String make(Map<String, String> headers) {
-        if (responseBody == null || responseBody.length == 0) {
-            return String.format("HTTP/1.1 %s%s\r\n\r\n", statusCode.getStatus(), maybeAddEncodingHeader(headers));
-        }
-
-        return String.format("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %s%s\r\n\r\n%s",
-                statusCode.getStatus(),
-                contentType.getValue(),
-                responseBody.length,
-                maybeAddEncodingHeader(headers),
-                new String(responseBody)
-        );
+    public HttpResponse(StatusCode statusCode, byte[] responseBody) {
+        this.statusCode = statusCode;
+        this.responseBody = responseBody;
+        this.contentType = ContentType.TEXT_PLAIN;
     }
 
-    private String maybeAddEncodingHeader(Map<String, String> headers) {
-        if (headers.containsKey(HeaderKeys.AcceptEncoding)) {
-            var acceptEncoding = headers.get(HeaderKeys.AcceptEncoding);
+    public HttpResponse(StatusCode statusCode) {
+        this.statusCode = statusCode;
+        this.responseBody = EMPTY_RESPONSE_BODY;
+        this.contentType = ContentType.TEXT_PLAIN;
+    }
 
-            if (acceptEncoding.contains("gzip")) {
-                return String.format("\r\nContent-Encoding: %s", "gzip");
-            }
-        }
+    public void setResponseBody(byte[] responseBody) {
+        this.responseBody = responseBody;
+    }
 
-        return "";
+    public byte[] getResponseBody() {
+        return responseBody;
+    }
+
+    public void setHeader(String name, String value) {
+        headers.put(name, value);
+    }
+
+    public Map<String, String> getHeaders() {
+        return headers;
+    }
+
+    public ContentType getContentType() {
+        return contentType;
+    }
+
+    public StatusCode getStatusCode() {
+        return statusCode;
     }
 }

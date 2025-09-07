@@ -1,9 +1,11 @@
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public class RequestParser {
-    private RequestParser() {}
+    private RequestParser() {
+    }
 
     public static HttpRequest parseFromSocket(BufferedReader in) {
         try {
@@ -18,14 +20,26 @@ public class RequestParser {
 
             var parsedHeaders = parseRequestHeaders(in);
 
-            char[] parsedBody = null;
+            byte[] parsedBody = null;
             if (parsedHeaders.containsKey(HeaderKeys.ContentLength)) {
-                parsedBody = parseRequestBody(in, Integer.parseInt(parsedHeaders.get(HeaderKeys.ContentLength)));
+                parsedBody = parseRequestBody(in, parseContentLength(parsedHeaders.get(HeaderKeys.ContentLength)));
             }
 
             return new HttpRequest(parsedRequestLine, parsedHeaders, parsedBody);
         } catch (IOException e) {
             throw new RequestParsingException(e);
+        }
+    }
+
+    private static int parseContentLength(String contentLengthStr) {
+        try {
+            int contentLength = Integer.parseInt(contentLengthStr);
+            if (contentLength < 0) {
+                throw new RequestParsingException("Content-Length cannot be negative");
+            }
+            return contentLength;
+        } catch (NumberFormatException e) {
+            throw new RequestParsingException("Invalid Content-Length: " + contentLengthStr);
         }
     }
 
@@ -48,15 +62,13 @@ public class RequestParser {
     }
 
     private static Map<String, String> parseRequestHeaders(BufferedReader in) throws IOException {
-        var header = in.readLine();
+        String headerLine;
         var parsedHeaders = new HashMap<String, String>();
 
-        while (header != null && !header.isBlank()) {
-            var parsedHeader = parseHeader(header);
+        while ((headerLine = in.readLine()) != null && !headerLine.isBlank()) {
+            var parsedHeader = parseHeader(headerLine);
 
             parsedHeaders.put(parsedHeader.key, parsedHeader.value);
-
-            header = in.readLine();
         }
 
         return parsedHeaders;
@@ -74,12 +86,24 @@ public class RequestParser {
         return new Header(key, value);
     }
 
-    private static char[] parseRequestBody(BufferedReader in, int contentLength) throws IOException {
-        char[] buffer = new char[contentLength];
+    private static byte[] parseRequestBody(BufferedReader in, int contentLength) throws IOException {
+        if (contentLength == 0) {
+            return new byte[0];
+        }
 
-        in.read(buffer, 0, contentLength);
+        char[] charBuffer = new char[contentLength];
+        int totalRead = 0;
 
-        return buffer;
+        // Handle partial reads
+        while (totalRead < contentLength) {
+            int bytesRead = in.read(charBuffer, totalRead, contentLength - totalRead);
+            if (bytesRead == -1) {
+                throw new RequestParsingException("Unexpected end of stream while reading body");
+            }
+            totalRead += bytesRead;
+        }
+
+        return new String(charBuffer).getBytes(StandardCharsets.UTF_8);
     }
 
     public record Header(String key, String value) {
@@ -88,7 +112,8 @@ public class RequestParser {
     public record RequestLine(String method, String path, String version) {
     }
 
-    public record HttpRequest(RequestLine requestLine, Map<String, String> headers, char[] requestBody) {
+    public record HttpRequest(RequestLine requestLine, Map<String, String> headers, byte[] requestBody) {
+
     }
 
     public static class RequestParsingException extends RuntimeException {

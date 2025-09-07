@@ -5,10 +5,12 @@ import java.net.Socket;
 public class Server {
     private final int port;
     private final Router router;
+    private final HttpResponseProcessor httpResponseProcessor;
 
-    public Server(int port, Router router) {
+    public Server(int port, Router router, HttpResponseProcessor httpResponseProcessor) {
         this.port = port;
         this.router = router;
+        this.httpResponseProcessor = httpResponseProcessor;
     }
 
     public void start() throws IOException {
@@ -29,8 +31,7 @@ public class Server {
         try (clientSocket;
              BufferedReader in = new BufferedReader(
                      new InputStreamReader(clientSocket.getInputStream()));
-             BufferedWriter out = new BufferedWriter(
-                     new OutputStreamWriter(clientSocket.getOutputStream()))
+             OutputStream out = clientSocket.getOutputStream()
         ) {
             var httpRequest = RequestParser.parseFromSocket(in);
 
@@ -38,10 +39,10 @@ public class Server {
                 return;
             }
 
-            var response = router.handle(httpRequest);
+            var httpResponse = router.handle(httpRequest);
+            var formattedResponse = httpResponseProcessor.process(httpRequest, httpResponse);
 
-            out.write(response);
-            out.flush();
+            formattedResponse.writeTo(out);
         } catch (Exception e) {
             System.out.println("Exception: " + e.getMessage());
         }
