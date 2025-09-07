@@ -3,8 +3,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class HttpResponse {
-    private final byte[] EMPTY_RESPONSE_BODY = new byte[]{};
-
     private final StatusCode statusCode;
     private final ContentType contentType;
     private final Map<String, String> headers = new HashMap<>();
@@ -25,7 +23,7 @@ public class HttpResponse {
 
     public HttpResponse(StatusCode statusCode) {
         this.statusCode = statusCode;
-        this.responseBody = EMPTY_RESPONSE_BODY;
+        this.responseBody = new byte[]{};
         this.contentType = ContentType.TEXT_PLAIN;
     }
 

@@ -18,6 +18,7 @@ public class HttpResponseProcessor {
 
         response.setHeader(HeaderKeys.ContentType, response.getContentType().getValue());
         response.setHeader(HeaderKeys.ContentLength, String.valueOf(response.getResponseBody().length));
+        request.getHeader(HeaderKeys.Connection).ifPresent(connectionHeader -> response.setHeader(HeaderKeys.Connection, connectionHeader));
 
         String headerString = buildHeaderString(response.getStatusCode(), response.getHeaders());
 

@@ -47,7 +47,6 @@ public class Server {
 
                 var httpResponse = router.handle(httpRequest);
                 var formattedResponse = httpResponseProcessor.process(httpRequest, httpResponse);
-
                 formattedResponse.writeTo(out);
 
                 keepAlive = httpRequest.getHeader(HeaderKeys.Connection)
