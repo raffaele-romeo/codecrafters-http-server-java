@@ -13,7 +13,7 @@ public class HttpResponseProcessor {
         this(new InterceptorChain(List.of(new GzipInterceptor())));
     }
 
-    public FormattedResponse process(RequestParser.HttpRequest request, HttpResponse response) throws IOException {
+    public FormattedResponse process(HttpRequest request, HttpResponse response) throws IOException {
         interceptorChain.intercept(request, response);
 
         response.setHeader(HeaderKeys.ContentType, response.getContentType().getValue());

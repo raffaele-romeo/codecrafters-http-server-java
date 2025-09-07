@@ -1,13 +1,18 @@
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.Map;
 import java.util.zip.GZIPOutputStream;
 
 public class GzipInterceptor implements Interceptor {
 
     @Override
-    public void intercept(RequestParser.HttpRequest request, HttpResponse response, InterceptorChain chain) {
-        if (shouldCompress(request.headers())) {
+    public void intercept(HttpRequest request, HttpResponse response, InterceptorChain chain) {
+        var maybeAcceptEncodingHeader = request.getHeader(HeaderKeys.AcceptEncoding);
+
+        var shouldCompress = maybeAcceptEncodingHeader
+                .map(header -> header.contains("gzip"))
+                .orElse(false);
+
+        if (shouldCompress) {
             response.setResponseBody(compress(response.getResponseBody()));
             response.setHeader(HeaderKeys.ContentEncoding, "gzip");
         }
@@ -25,10 +30,5 @@ public class GzipInterceptor implements Interceptor {
         } catch (IOException e) {
             throw new InterceptorException(e);
         }
-    }
-
-    private boolean shouldCompress(Map<String, String> headers) {
-        String acceptEncoding = headers.get(HeaderKeys.AcceptEncoding);
-        return acceptEncoding != null && acceptEncoding.contains("gzip");
     }
 }

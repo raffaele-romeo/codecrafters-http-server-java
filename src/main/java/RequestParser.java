@@ -1,3 +1,4 @@
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -16,7 +17,7 @@ public class RequestParser {
                 return null;
             }
 
-            RequestParser.RequestLine parsedRequestLine = parseRequestLine(requestLine);
+            RequestLine parsedRequestLine = parseRequestLine(requestLine);
 
             var parsedHeaders = parseRequestHeaders(in);
 
@@ -106,14 +107,8 @@ public class RequestParser {
         return new String(charBuffer).getBytes(StandardCharsets.UTF_8);
     }
 
-    public record Header(String key, String value) {
-    }
 
-    public record RequestLine(String method, String path, String version) {
-    }
-
-    public record HttpRequest(RequestLine requestLine, Map<String, String> headers, byte[] requestBody) {
-
+    private record Header(String key, String value) {
     }
 
     public static class RequestParsingException extends RuntimeException {

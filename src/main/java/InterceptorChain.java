@@ -8,7 +8,7 @@ public class InterceptorChain {
         this.interceptors = interceptors;
     }
 
-    public void intercept(RequestParser.HttpRequest request, HttpResponse response) {
+    public void intercept(HttpRequest request, HttpResponse response) {
         if (currentIndex < interceptors.size()) {
             var currentInterceptor = interceptors.get(currentIndex);
             currentIndex++;

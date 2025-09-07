@@ -28,23 +28,47 @@ public class Server {
     }
 
     private void handleClient(Socket clientSocket) {
-        try (clientSocket;
-             BufferedReader in = new BufferedReader(
-                     new InputStreamReader(clientSocket.getInputStream()));
-             OutputStream out = clientSocket.getOutputStream()
-        ) {
-            var httpRequest = RequestParser.parseFromSocket(in);
+        BufferedReader in = null;
+        OutputStream out = null;
 
-            if (httpRequest == null) {
-                return;
+        try {
+            in = new BufferedReader(
+                    new InputStreamReader(clientSocket.getInputStream()));
+            out = clientSocket.getOutputStream();
+
+            var keepAlive = true;
+
+            while (keepAlive) {
+                var httpRequest = RequestParser.parseFromSocket(in);
+
+                if (httpRequest == null) {
+                    return;
+                }
+
+                var httpResponse = router.handle(httpRequest);
+                var formattedResponse = httpResponseProcessor.process(httpRequest, httpResponse);
+
+                formattedResponse.writeTo(out);
+
+                keepAlive = httpRequest.getHeader(HeaderKeys.Connection)
+                        .map(header -> !header.equals("close"))
+                        .orElse(true);
             }
-
-            var httpResponse = router.handle(httpRequest);
-            var formattedResponse = httpResponseProcessor.process(httpRequest, httpResponse);
-
-            formattedResponse.writeTo(out);
         } catch (Exception e) {
             System.out.println("Exception: " + e.getMessage());
+        } finally {
+            try {
+                clientSocket.close();
+                if (in != null) {
+                    in.close();
+                }
+
+                if (out != null) {
+                    out.close();
+                }
+            } catch (IOException e) {
+                System.out.println("Exception while closing connection: " + e.getMessage());
+            }
         }
     }
 }

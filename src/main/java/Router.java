@@ -11,7 +11,7 @@ public class Router {
         this.args = args;
     }
 
-    public HttpResponse handle(RequestParser.HttpRequest httpRequest) {
+    public HttpResponse handle(HttpRequest httpRequest) {
         var path = httpRequest.requestLine().path();
         var method = httpRequest.requestLine().method();
         var endpoint = method + " " + path;
