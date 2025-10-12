@@ -45,7 +45,7 @@ public class Router {
 
             }
             case String s when s.startsWith("POST /files/") -> {
-                String fileName = s.substring("GET /files/".length());
+                String fileName = s.substring("POST /files/".length());
 
                 writeFile(fileName, httpRequest.requestBody());
 
